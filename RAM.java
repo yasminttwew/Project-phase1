@@ -3,61 +3,74 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Minicomputerhardware;
-
+import java.util.ArrayList;
+import java.util.HashMap;
 /**
  *
  * @author PC
  */
 public class RAM {
-  private double totCapacityGB;   
-  private double usedMemoryGB; 
+   private int maxInstructions;
+    private int usedInstructions;
+    private ArrayList<Program> loadedPrograms;
+    private HashMap<Integer, Integer> memoryData;
 
-    public RAM(double totCapacityGB) {
-        this.totCapacityGB = totCapacityGB;
-        this.usedMemoryGB=0;
-    }
-
-    public RAM() {
-        this.totCapacityGB=67;
-        this.usedMemoryGB=0;
-    }
-
-    public double getTotCapacityGB() {
-        return totCapacityGB;
+    public RAM(int maxInstructions) {
+        if (maxInstructions <= 0) {
+            throw new IllegalArgumentException("RAM capacity must be greater than zero.");
+        }
+        this.maxInstructions = maxInstructions;
+        this.usedInstructions = 0;
+        this.loadedPrograms = new ArrayList<>();
     }
 
-    public double getUsedMemoryGB() {
-        return usedMemoryGB;
+    public int getMaxInstructions() {
+        return maxInstructions;
     }
-    public double getAvailableMemoryGB(){
-      return totCapacityGB - usedMemoryGB;  
+
+    public int getUsedInstructions() {
+        return usedInstructions;
     }
-  public boolean allocate(int amountGB) {
-        if (amountGB <= 0) {
-            System.out.println("Invalid : amount must be positive");
+
+    public int getAvailableInstructions() {
+        return maxInstructions - usedInstructions;
+    }
+
+    public ArrayList<Program> getLoadedPrograms() {
+        return new ArrayList<>(loadedPrograms);
+    }
+
+    public boolean loadProgram(Program program) {
+        if (program == null) {
             return false;
         }
-        if (amountGB > getAvailableMemoryGB()) {
-            System.out.println("That’s not possible, there isn’t enough free gigabyte space for this amount, " + amountGB+ " GB, the available is" + getAvailableMemoryGB() + " GB");
+        int required = program.getSize();
+        if (required > getAvailableInstructions()) {
             return false;
         }
-        usedMemoryGB += amountGB;
+        loadedPrograms.add(program);
+        usedInstructions += required;
         return true;
     }
-  public boolean release(int amountGB) {
-        if (amountGB <= 0) {
-            System.out.println("Invalid : amount must be positive.");
-            return false;
+
+    public boolean unloadProgram(String programName) {
+        for (int i = 0; i < loadedPrograms.size(); i++) {
+            Program p = loadedPrograms.get(i);
+            if (p.getName().equals(programName)) {
+                usedInstructions -= p.getSize();
+                loadedPrograms.remove(i);
+                return true;
+            }
         }
-        if (amountGB > usedMemoryGB) {
-            System.out.println("Invalid : cannot release " + amountGB
-                    + " GB when only " + usedMemoryGB + " GB is used");
-            return false;
-        }
-        usedMemoryGB -= amountGB;
-        return true;
+        return false;
     }
-  public void displayMemoryStatus() {
-        System.out.println("  RAM Total: " + totCapacityGB + " GB" + " | Used: " + usedMemoryGB + " GB" + " | Available: " + getAvailableMemoryGB() + " GB");
-  }
+    public void writeValue(int address, int value) {
+    if (address < 0) {
+        throw new IllegalArgumentException("Invalid memory address.");
+    }
+    memoryData.put(address, value);
+}
+
+public int readValue(int address) {
+    return memoryData.getOrDefault(address, 0);}
 }
