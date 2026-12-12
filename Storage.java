@@ -3,69 +3,48 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Minicomputerhardware;
-
+ import java.util.ArrayList;
 /**
  *
  * @author PC
  */
-public class Storage {
-    private final String deviceName;
-    private int totalCapacityGB;
-    private int usedCapacityGB;
+public abstract class Storage {
+ private String deviceName;
+    private int capacity;
+    private ArrayList<Program> storedPrograms;
 
-    public Storage() {
-        deviceName="";
-        totalCapacityGB=1;
-        usedCapacityGB=0;
-    }
-
-    public Storage(String deviceName, int totalCapacityGB, int usedCapacityGB) {
+    public Storage(String deviceName, int capacity) {
         this.deviceName = deviceName;
-        if(totalCapacityGB>0)
-        this.totalCapacityGB = totalCapacityGB;
-        this.usedCapacityGB = usedCapacityGB;
+        this.capacity = capacity;
+        this.storedPrograms = new ArrayList<>();
     }
 
     public String getDeviceName() {
         return deviceName;
     }
 
-    public int getTotalCapacityGB() {
-        return totalCapacityGB;
+    public int getCapacity() {
+        return capacity;
     }
 
-    public int getUsedCapacityGB() {
-        return usedCapacityGB;
+    protected void saveProgram(Program program) {
+        storedPrograms.add(program);
     }
-    public int getAvailableCapacityGB()
-    {
-        return (getTotalCapacityGB()-getUsedCapacityGB());
-    }
-    public void displaySpecifications() {
-        System.out.println("  [Storage] Device: " + deviceName + " | Total: " + totalCapacityGB + " GB" + " | Used: " + usedCapacityGB + " GB" + " | Available: " + getAvailableCapacityGB() + " GB");
-    }
-    public boolean removeData(int sizeGB) {
-        if (sizeGB <= 0) {
-            System.out.println("Invalid remove size: must be greater than 0 GB.");
-            return false;
+
+    protected Program fetchProgram(String programName) {
+        for (Program program : storedPrograms) {
+            if (program.getName().equals(programName)) {
+                return program;
+            }
         }
-        if (sizeGB > usedCapacityGB) {
-            System.out.println("Invalid remove operation: cannot remove " + sizeGB + " GB when only " + usedCapacityGB + " GB is used.");
-            return false;
-        }
-        usedCapacityGB -= sizeGB;
-        return true;
+        return null;
     }
-    public boolean storeData(int sizeGB) {
-        if (sizeGB <= 0) {
-            System.out.println("Invalid data size: must be greater than 0 GB.");
-            return false;
-        }
-        if (sizeGB > getAvailableCapacityGB()) {
-            System.out.println("Insufficient storage space: needed " + sizeGB+ " GB, available " + getAvailableCapacityGB() + " GB.");
-            return false;
-        }
-        usedCapacityGB += sizeGB;
-        return true;
+
+    protected int getStoredCount() {
+        return storedPrograms.size();
     }
+
+    public abstract void write(Program program);
+
+    public abstract Program read(String programName);
 }
