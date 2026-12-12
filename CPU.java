@@ -3,45 +3,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Minicomputerhardware;
-
+import java.util.ArrayList;
 
 public class CPU {
-    private String model;
-    private int cores;
-    private double clockSpeedGHz;
-    private int accumulator;
-    private int programCounter; 
-    
-    public CPU()
-    {
-        model="";
-        cores=5;
-        clockSpeedGHz=1; 
-        accumulator=0;
-        programCounter=0;
-    }
-    public CPU(String model, int cores, double clockSpeedGHz) {
-        this.model=model;
-        if(cores>=1&&cores<=9){
-        this.cores=cores;}
-        if(clockSpeedGHz>0){
-        this.clockSpeedGHz=clockSpeedGHz;}
-resetRegisters();
-    }
-    public void resetRegisters() {
-        this.accumulator = 0;
-        this.programCounter = 0;
-    }
-    public String getModel() {
-        return model;
-    }
+     private int accumulator;
+    private int programCounter;
 
-    public int getCores() {
-        return cores;
-    }
-
-    public double getClockSpeedGHz() {
-        return clockSpeedGHz;
+    public CPU() {
+        reset();
     }
 
     public int getAccumulator() {
@@ -52,17 +21,58 @@ resetRegisters();
         return programCounter;
     }
 
-    public void setAccumulator(int accumulator) {
-        this.accumulator = accumulator;
+    public void reset() {
+        this.accumulator = 0;
+        this.programCounter = 0;
     }
 
-    public void setProgramCounter(int programCounter) {
-        if(programCounter>=0)
-        this.programCounter = programCounter;
-    }
-    
-    public void displaySpecifications()
-    {
-        System.out.println("the CPU model: "+model+" ,Cores: "+cores+" ,clock: "+clockSpeedGHz+"GHz"+"  ,ACC: "+accumulator+" ,PC:"+programCounter);
+    public void runProgram(Program program, RAM ram) throws InvalidInstructionException {
+        if (program == null) {
+            throw new IllegalArgumentException("Program cannot be null.");
+        }
+        reset();
+        ArrayList<Instruction> instructions = program.getInstructions();
+
+        while (programCounter < instructions.size()) {
+            Instruction inst = instructions.get(programCounter);
+            String opcode = inst.getOpcode();
+            int operand = inst.getOperand();
+
+            switch (opcode) {
+                case "LOAD":
+                    accumulator = operand;
+                    programCounter++;
+                    break;
+                case "ADD":
+                    accumulator += operand;
+                    programCounter++;
+                    break;
+                case "SUB":
+                    accumulator -= operand;
+                    programCounter++;
+                    break;
+                case "DIV":
+                    if (operand == 0) {
+                        throw new ArithmeticException("Division by zero.");
+                    }
+                    accumulator /= operand;
+                    programCounter++;
+                    break;
+                case "STORE":
+                    if (ram != null) {
+                        ram.writeValue(operand, accumulator);
+                    }
+                    programCounter++;
+                    break;
+                case "PRINT":
+                    System.out.println("Output: " + accumulator);
+                    programCounter++;
+                    break;
+                case "HALT":
+                    return;
+                default:
+                    throw new InvalidInstructionException("Unsupported instruction: " + opcode);
+            }
+        }
     }
 }
