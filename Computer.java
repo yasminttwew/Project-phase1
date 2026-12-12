@@ -9,27 +9,28 @@ package Minicomputerhardware;
  * @author PC
  */
 public class Computer {
-    private String name;
+    private String model;
     private CPU cpu;
     private RAM ram;
     private Storage storage;
-    private boolean poweredOn;
+    private boolean isOn;
 
-    public Computer() {
-        name="";
-        poweredOn=false;
-    }
-
-    public Computer(String name, CPU cpu, RAM ram, Storage storage, boolean poweredOn) {
-        this.name = name;
+    public Computer(String model, CPU cpu, RAM ram, Storage storage) {
+        if (model == null || model.trim().isEmpty()) {
+            throw new IllegalArgumentException("Computer model cannot be empty.");
+        }
+        if (cpu == null || ram == null || storage == null) {
+            throw new IllegalArgumentException("CPU, RAM, and Storage cannot be null.");
+        }
+        this.model = model.trim();
         this.cpu = cpu;
         this.ram = ram;
         this.storage = storage;
-        this.poweredOn = poweredOn;
+        this.isOn = false;
     }
 
-    public String getName() {
-        return name;
+    public String getModel() {
+        return model;
     }
 
     public CPU getCpu() {
@@ -43,34 +44,48 @@ public class Computer {
     public Storage getStorage() {
         return storage;
     }
-    public boolean ispowerOn() {
-        if (poweredOn) {
-            System.out.println(name + " is already ON");
-            return false;
+
+    public boolean isOn() {
+        return isOn;
+    }
+
+    public void powerOn() {
+        this.isOn = true;
+    }
+
+    public void shutDown() {
+        this.isOn = false;
+        this.cpu.reset();
+    }
+
+   
+    public void saveProgramToStorage(Program program) {
+        storage.write(program);
+    }
+
+    public void executeProgram(String programName) throws InvalidInstructionException {
+        if (!isOn) {
+            throw new IllegalStateException("Computer is OFF.");
         }
-        poweredOn = true;
-        cpu.resetRegisters();
-        System.out.println(name + " powered ON");
-        return true;
-    }
-    public boolean isshutDown() {
-        if (!poweredOn) {
-            System.out.println(name + " is already OFF");
-            return false;
+        Program program = storage.read(programName);
+        if (program == null) {
+            throw new IllegalArgumentException("Program not found in storage: " + programName);
         }
-        poweredOn = false;
-        System.out.println(name + " shut down");
-        return true;
+        boolean loaded = ram.loadProgram(program);
+        if (!loaded) {
+            throw new IllegalStateException("Insufficient RAM instructions space.");
+        }
+        try {
+            cpu.runProgram(program, ram);
+        } finally {
+            ram.unloadProgram(program.getName());
+        }
     }
-    public void displayPowerStatus() {
-        System.out.println("Computer [(" + name + ") Power Status: " + (poweredOn ? "ON" : "OFF"));
-    }
+
     public void displaySpecifications() {
-        System.out.println("--- System Specifications: " + name + " ---");
-        displayPowerStatus();
-        cpu.displaySpecifications();
-        ram.displayMemoryStatus();
-        storage.displaySpecifications();
-      System.out.println("-----------------------------------------");
-}
+        System.out.println("Model: " + model);
+        System.out.println("Power: " + (isOn ? "ON" : "OFF"));
+        System.out.println("Storage: " + storage.getDeviceName() + " (Capacity: " + storage.getCapacity() + ")");
+        System.out.println("RAM Instructions: " + ram.getUsedInstructions() + "/" + ram.getMaxInstructions());
+    }
 }
